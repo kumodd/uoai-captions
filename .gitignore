@@ -1,0 +1,30 @@
+# Gradle & Kotlin caches / build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+core/*/build/
+feature/*/build/
+uoai-sdk/build/
+
+# Local environment & IDE
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Play Store assets & generated media
+play_store_assets/
+*.mp4
+*.mp3
+*.wav
+
+# Signing keystores, credentials, and secret docs (NEVER commit!)
+keystore/
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pk8
+*.pem
+*KEYSTORE_DETAILS*

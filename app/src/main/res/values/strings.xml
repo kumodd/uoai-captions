@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UOAI Captions</string>
+    <string name="notification_channel_jobs">Caption Processing &amp; Export</string>
+    <string name="notification_channel_jobs_desc">Shows active local AI transcription, refinement, and video export progress.</string>
+</resources>

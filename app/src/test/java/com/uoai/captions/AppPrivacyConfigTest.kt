@@ -33,4 +33,13 @@ class AppPrivacyConfigTest {
             .toSet()
         assertEquals(setOf("127.0.0.1", "localhost"), domains)
     }
+
+    @Test
+    fun `foreground service handles Android 14 dataSync compatibility and Android 15 mediaProcessing timeouts`() {
+        val serviceSource = File("src/main/java/com/uoai/captions/service/CaptionJobForegroundService.kt").readText()
+        assertTrue(serviceSource.contains("FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING"))
+        assertTrue(serviceSource.contains("FOREGROUND_SERVICE_TYPE_DATA_SYNC"))
+        assertTrue(serviceSource.contains("override fun onTimeout(startId: Int, fgsType: Int)"))
+        assertTrue(serviceSource.contains("stopSelf(startId)"))
+    }
 }

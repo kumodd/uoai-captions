@@ -83,7 +83,7 @@ The release configuration ([app/build.gradle.kts](app/build.gradle.kts), [gradle
 
 - **R8 Full Mode & Resource Shrinking:** `android.enableR8.fullMode=true`, `isMinifyEnabled = true`, `isShrinkResources = true`, `isCrunchPngs = true`, `android.enableResourceOptimizations=true`, `-repackageclasses 'o'`, compact `SourceFile`/`LineNumberTable` mapping, and release `Log.v/d/i` stripping.
 - **Play Bundle Splits:** Language, screen density, and ABI delivery splits under `android.bundle`, plus Baseline ART Profile (`baseline.prof`).
-- **Metadata Hygiene:** Disables `dependenciesInfo`, `vcsInfo`, native symbol bloat (`debugSymbolLevel = "NONE"`), and strips `/META-INF/*.version`, `LICENSE*`, `NOTICE*`, `INDEX.LIST`, `DEPENDENCIES`, `DebugProbesKt.bin`, and `kotlin-tooling-metadata.json`.
+- **Metadata & Symbols:** Disables `dependenciesInfo` and `vcsInfo`, configures `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` plus `packageReleaseNativeDebugSymbols` (`app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip`), and strips `/META-INF/*.version`, `LICENSE*`, `NOTICE*`, `INDEX.LIST`, `DEPENDENCIES`, `DebugProbesKt.bin`, and `kotlin-tooling-metadata.json`.
 
 ### Production Signing (Ignored from Git)
 
@@ -105,7 +105,7 @@ keyPassword=YOUR_KEY_PASSWORD
 ### Build & Audit Commands
 
 ```bash
-# Run all unit tests (46 tests across core & feature modules)
+# Run all unit tests (47 tests across core, app & feature modules)
 ./gradlew testDebugUnitTest
 
 # Build optimized release Android App Bundle (.aab) and run privacy/no-model gate
@@ -119,6 +119,7 @@ Artifacts are generated under:
 - `app/build/outputs/bundle/release/app-release.aab`
 - `app/build/outputs/apk/release/app-release.apk`
 - `app/build/outputs/mapping/release/mapping.txt`
+- `app/build/outputs/native-debug-symbols/release/native-debug-symbols.zip`
 
 ---
 

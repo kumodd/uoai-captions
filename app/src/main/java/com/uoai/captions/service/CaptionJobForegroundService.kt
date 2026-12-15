@@ -39,35 +39,51 @@ class CaptionJobForegroundService : Service() {
             ACTION_CANCEL -> {
                 orchestrator.cancelActiveJob()
                 exportOrchestrator.cancelActiveExport()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
+                shutdownService(startId)
                 return START_NOT_STICKY
             }
             ACTION_STOP -> {
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
+                shutdownService(startId)
                 return START_NOT_STICKY
             }
             ACTION_UPDATE, null -> {
                 val title = intent?.getStringExtra(EXTRA_TITLE)?.ifBlank { "UOAI Captions" } ?: "UOAI Captions"
                 val detail = intent?.getStringExtra(EXTRA_DETAIL)?.ifBlank { "Processing video locally..." }
                     ?: "Processing video locally..."
-                val isExport = intent?.getBooleanExtra(EXTRA_IS_EXPORT, false) == true
                 val notification = buildNotification(title, detail)
-                promoteToForeground(notification, isExport)
+                promoteToForeground(notification)
             }
         }
         return START_NOT_STICKY
     }
 
-    private fun promoteToForeground(notification: Notification, isExport: Boolean) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val serviceType = if (isExport && Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
-            } else {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            }
-            startForeground(NOTIFICATION_ID, notification, serviceType)
+    override fun onTimeout(startId: Int) {
+        super.onTimeout(startId)
+        orchestrator.cancelActiveJob()
+        exportOrchestrator.cancelActiveExport()
+        shutdownService(startId)
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        super.onTimeout(startId, fgsType)
+        orchestrator.cancelActiveJob()
+        exportOrchestrator.cancelActiveExport()
+        shutdownService(startId)
+    }
+
+    private fun shutdownService(startId: Int) {
+        lastNotifyTimeMs = 0L
+        lastNotifiedTitle = ""
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf(startId)
+    }
+
+    private fun promoteToForeground(notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            // Android 14 (API 34) does not define FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING.
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }

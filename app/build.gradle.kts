@@ -17,8 +17,8 @@ android {
         applicationId = "com.uoai.captions"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -67,7 +67,7 @@ android {
                 include = false
             }
             ndk {
-                debugSymbolLevel = "NONE"
+                debugSymbolLevel = "SYMBOL_TABLE"
             }
         }
         debug {
@@ -266,4 +266,23 @@ tasks.register("verifyBundlePrivacyAndNoModels") {
             }
         }
     }
+}
+
+/**
+ * Packages clean ABI-rooted native-debug-symbols.zip from merged release JNI libs
+ * (without macOS metadata or outer wrapper folders) for manual Play Console upload if desired.
+ */
+tasks.register<Zip>("packageReleaseNativeDebugSymbols") {
+    group = "build"
+    description = "Packages ABI-rooted native-debug-symbols.zip for Play Console crash symbol upload."
+    dependsOn("mergeReleaseNativeLibs")
+    from(layout.buildDirectory.dir("intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib"))
+    archiveFileName.set("native-debug-symbols.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("outputs/native-debug-symbols/release"))
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    finalizedBy("packageReleaseNativeDebugSymbols")
 }
